@@ -35,7 +35,32 @@
       <div>
         <div class="label">PT에서 이렇게 쓰기</div>
         <p>${esc(c.pt)}</p>
-      </div>`;
+      </div>
+      ${(c.cases && c.cases.length) ? `<div class="cb-block">
+        <div class="label">최근 사례</div>
+        <ul class="cb-list">${c.cases.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      </div>` : ""}
+      ${qaHtml(c.qa)}`;
+  }
+
+  // 예상 꼬리질문 (접어서 보기)
+  function qaHtml(qa) {
+    if (!qa || !qa.length) return "";
+    return `<details class="qa">
+      <summary>예상 꼬리질문 ${qa.length}개</summary>
+      <ol>${qa.map((x) => `<li><strong>Q. ${esc(x.q)}</strong><span>→ ${esc(x.a)}</span></li>`).join("")}</ol>
+    </details>`;
+  }
+
+  // PT 뼈대 (문제 → 원인 → 해결 → 효과 → 한계/보완)
+  function frameHtml(f) {
+    if (!f) return "";
+    const rows = [["문제", f.problem], ["원인", f.cause], ["해결", f.solution], ["효과", f.effect], ["한계·보완", f.limit]]
+      .filter(([, v]) => v);
+    return `<details class="frame">
+      <summary>PT 뼈대 보기 (문제 → 원인 → 해결 → 효과 → 한계)</summary>
+      <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    </details>`;
   }
 
   /* ---------- 유틸 ---------- */
@@ -109,6 +134,15 @@
         <div class="article-list" id="articleList"></div>
         <article class="reader" id="reader"></article>
       </section>
+
+      ${issue.practice ? `
+      <section class="practice">
+        <div class="practice-head">
+          <h2>오늘의 1분 PT 연습</h2>
+          <span>${esc(issue.practice.topic)}</span>
+        </div>
+        <p>“${esc(issue.practice.text)}”</p>
+      </section>` : ""}
     `;
 
     if (todayCards.length || ssafyKeys.length) {
@@ -165,7 +199,7 @@
 
     const drawList = () => {
       document.getElementById("articleList").innerHTML =
-        `<h2>오늘의 기사</h2>` +
+        `<h2>${issue.date === issues[0].date ? "오늘의 기사" : "이날의 기사"} <span class="count-sm">${issue.articles.length}</span></h2>` +
         issue.articles.map((a, i) => `
           <button class="article-item${i === state.artIdx ? " on" : ""}" data-art="${i}">
             <span class="row"><span class="tag">${esc(a.tag)}</span><span class="src">${esc(a.source)} · ${esc(a.minutes)}분</span></span>
@@ -193,7 +227,7 @@
             <button class="btn${saved ? " saved" : ""}" id="bmBtn">${saved ? "북마크됨" : "북마크"}</button>
             ${a.url
               ? `<a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>`
-              : `<span class="btn" aria-disabled="true" style="color:#64748B">원문 링크 미등록</span>`}
+              : `<a class="btn" href="https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(a.title)}" target="_blank" rel="noopener noreferrer" title="원문 링크가 없어 뉴스 검색으로 연결합니다">원문 검색 ↗</a>`}
           </div>
         </div>
         <h2 class="headline">${esc(a.title)}</h2>
@@ -218,6 +252,9 @@
             <div class="pt-box cons"><h3>한계 · 단점</h3>${ul(pt.cons)}</div>
             <div class="pt-box fixes"><h3>극복 · 개선 방안</h3>${ul(pt.fixes)}</div>
           </div>
+          ${frameHtml(pt.frame)}
+          ${qaHtml(a.qa)}
+          ${a.note ? `<p class="note">확인 필요 · ${esc(a.note)}</p>` : ""}
         </section>`;
       document.getElementById("bmBtn").onclick = () => { toggleBookmark(issue.date, state.artIdx); drawReader(); };
       const cb = document.getElementById("conceptBtn");

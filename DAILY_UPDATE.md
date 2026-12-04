@@ -17,6 +17,12 @@
 - `minutes`: 원문 읽는 데 걸리는 대략적 시간(분)
 - `concept`: 이 기사와 가장 관련된 개념 카드 이름 (CONCEPTS 에 있어야 함)
 - `pt`: `summary`(PT용 한 문단), `pros`(장점 3개), `cons`(한계·단점 3개), `fixes`(극복·개선 방안 3개)
+- `pt.frame`: `problem`, `cause`, `solution`, `effect`, `limit` 각 한 줄 (PT 뼈대)
+- `qa`: 예상 꼬리질문 2개 `[{ q, a }]` (a 는 답변 방향 한 줄)
+- `note`: 출처가 약하거나 수치 확인이 필요할 때만 한 줄
+
+## 날짜 블록
+- `practice`: `{ topic, text }` — 그날 기사 하나로 1분 PT 도입부 3~4문장. 지원자는 일본학 전공 비전공자이고 연말정산 인턴 경험이 있으니, 자연스러우면 그 경험과 연결
 
 ## 개념 카드
 - `ssafy: true` 가 붙은 개념은 SSAFY 빈출 개념 묶음입니다. 수정·삭제하지 말고, 관련 기사가 있으면 `concept`·`cards` 에서 그대로 활용
