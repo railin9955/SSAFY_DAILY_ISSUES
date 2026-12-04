@@ -272,7 +272,7 @@ main { padding-top: 32px; padding-bottom: 32px; display: flex; flex-direction: c
 
 /* ===== 개념 카드 전체 / 지난 이슈 / 북마크 ===== */
 .panel { background: #FFFFFF; border-radius: var(--radius); border: 1px solid var(--line); padding: 28px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
+.grid { align-items: start; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
 .mini-card {
   background: #FFFFFF;
   border: 1px solid var(--line);
@@ -325,3 +325,27 @@ main { padding-top: 32px; padding-bottom: 32px; display: flex; flex-direction: c
   .card-front .term { font-size: 32px; }
   .site-header { position: static; }
 }
+
+/* ===== 카드 묶음 탭 (오늘의 개념 / SSAFY 빈출) ===== */
+.deck-tabs { display: flex; flex-wrap: wrap; gap: 6px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.deck-tabs button { border: 0; background: transparent; padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--muted); }
+.deck-tabs button span { font-weight: 500; font-size: 13px; margin-left: 2px; }
+.deck-tabs button:hover { color: var(--ink); }
+.deck-tabs button.on { background: var(--ink); color: #FFFFFF; }
+
+/* SSAFY 빈출 카드는 인디고 톤 */
+.card-front.ssafy { background: #4338CA; }
+.card-front.ssafy .cat, .card-front.ssafy .full { color: #E0E7FF; }
+
+/* 카드 뒷면: 활용·장점·리스크·해결 */
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px 18px; }
+.cb-list { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+
+/* 개념 카드 모아보기: 펼쳐 보기 */
+details.mini-card summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
+details.mini-card summary::-webkit-details-marker { display: none; }
+details.mini-card .more { font-size: 13px; font-weight: 700; color: var(--blue); }
+details.mini-card[open] .more { display: none; }
+.mini-back { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+.mini-back p { margin: 6px 0 0; }
+.ssafy-badge { color: #4338CA; }

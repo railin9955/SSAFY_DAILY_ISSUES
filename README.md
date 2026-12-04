@@ -54,7 +54,7 @@ GitHub 웹에서 `data.js` → 연필 아이콘(Edit) → 수정 → Commit 하�
 ```
 
 ### 개념 카드 추가
-`CONCEPTS` 안에 항목을 추가합니다.
+`CONCEPTS` 안에 항목을 추가합니다. `ssafy: true` 를 붙이면 홈 화면의 **SSAFY 빈출** 카드 묶음에 들어가고, `uses`(활용 방안)·`pros`(장점)·`cons`(리스크)·`fixes`(리스크 해결) 배열을 넣으면 카드 뒷면에 함께 표시됩니다.
 
 ```js
 "HBM": {

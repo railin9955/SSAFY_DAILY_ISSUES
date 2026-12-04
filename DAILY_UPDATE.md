@@ -19,6 +19,7 @@
 - `pt`: `summary`(PT용 한 문단), `pros`(장점 3개), `cons`(한계·단점 3개), `fixes`(극복·개선 방안 3개)
 
 ## 개념 카드
+- `ssafy: true` 가 붙은 개념은 SSAFY 빈출 개념 묶음입니다. 수정·삭제하지 말고, 관련 기사가 있으면 `concept`·`cards` 에서 그대로 활용
 - 그날 기사에 필요한 개념이 CONCEPTS 에 없으면 새로 추가 (cat, full, def, keys 3개, pt)
 - 날짜 블록의 `cards` 에는 그날 기사 관련 개념 3~5개
 
