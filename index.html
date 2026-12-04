@@ -5,10 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IT 데일리 · SSAFY PT면접 대비</title>
   <meta name="description" content="SSAFY PT면접 대비 IT 이슈 데일리 브리핑">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;900&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <!-- 휴대폰 브라우저가 옛 파일을 계속 쓰지 않도록, 열 때마다 새 버전 번호를 붙여 불러옵니다 -->
+  <script>
+    window.__V = Date.now();
+    document.write('<link rel="stylesheet" href="style.css?v=' + window.__V + '">');
+  </script>
+  <noscript><link rel="stylesheet" href="style.css"></noscript>
 </head>
 <body>
   <header class="site-header">
@@ -32,7 +40,22 @@
     기사 전문은 각 언론사 사이트에서 확인하세요. 이 사이트에는 요약·짧은 인용·개인 학습용 정리만 담습니다.
   </footer>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script>
+    // data.js → app.js 순서로, 매번 새로 받아 오기
+    (function () {
+      var v = window.__V || Date.now();
+      function load(src, next) {
+        var s = document.createElement("script");
+        s.src = src + "?v=" + v;
+        s.onload = next;
+        s.onerror = function () {
+          document.getElementById("app").innerHTML =
+            '<p class="empty">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';
+        };
+        document.body.appendChild(s);
+      }
+      load("data.js", function () { load("app.js"); });
+    })();
+  </script>
 </body>
 </html>
