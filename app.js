@@ -1,0 +1,275 @@
+/* IT 데일리 — 화면 그리기 (data.js의 CONCEPTS, ISSUES 를 읽어서 표시) */
+(function () {
+  "use strict";
+
+  const app = document.getElementById("app");
+  const BM_KEY = "itdaily-bookmarks";
+  const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+  // 날짜 최신순 정렬
+  const issues = [...ISSUES].sort((a, b) => b.date.localeCompare(a.date));
+
+  // 화면 상태
+  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체" };
+
+  /* ---------- 유틸 ---------- */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function fmtDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const w = WEEK[new Date(y, m - 1, d).getDay()];
+    return `${y}년 ${m}월 ${d}일 ${w}요일`;
+  }
+
+  function loadBookmarks() {
+    try { return JSON.parse(localStorage.getItem(BM_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveBookmarks(list) {
+    try { localStorage.setItem(BM_KEY, JSON.stringify(list)); } catch (e) { /* 저장 불가 환경 */ }
+  }
+  const bmId = (date, i) => `${date}|${i}`;
+  const isSaved = (date, i) => loadBookmarks().includes(bmId(date, i));
+  function toggleBookmark(date, i) {
+    const list = loadBookmarks();
+    const id = bmId(date, i);
+    saveBookmarks(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  }
+
+  const icon = (dir) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" aria-hidden="true"><path d="${dir === "prev" ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6"}"/></svg>`;
+
+  const ul = (items) => `<ul>${(items || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+
+  /* ---------- 오늘의 이슈 (또는 특정 날짜) ---------- */
+  function renderDay(issue) {
+    if (!issue) {
+      app.innerHTML = `<p class="empty">아직 등록된 이슈가 없습니다. data.js 에 날짜 블록을 추가하세요.</p>`;
+      return;
+    }
+    const cards = (issue.cards || []).filter((k) => CONCEPTS[k]);
+    state.cardIdx = Math.min(state.cardIdx, Math.max(cards.length - 1, 0));
+    state.artIdx = Math.min(state.artIdx, Math.max(issue.articles.length - 1, 0));
+    const totalMin = issue.articles.reduce((s, a) => s + (Number(a.minutes) || 0), 0);
+
+    app.innerHTML = `
+      <section class="masthead">
+        <div>
+          <div class="date">${fmtDate(issue.date)}</div>
+          <h1>${esc(issue.title || "오늘의 IT 이슈")}</h1>
+        </div>
+        <div class="meta">읽는 시간 약 ${totalMin}분 · 개념 카드 ${cards.length}장</div>
+      </section>
+
+      ${cards.length ? `
+      <section>
+        <div class="section-head">
+          <h2>빈출 개념 카드뉴스</h2>
+          <div class="carousel-ctrl">
+            <span class="count" id="cardCount"></span>
+            <button class="round-btn" id="prevCard" aria-label="이전 카드">${icon("prev")}</button>
+            <button class="round-btn" id="nextCard" aria-label="다음 카드">${icon("next")}</button>
+          </div>
+        </div>
+        <div class="card-pair" id="cardPair"></div>
+      </section>` : ""}
+
+      <section class="reader-layout">
+        <div class="article-list" id="articleList"></div>
+        <article class="reader" id="reader"></article>
+      </section>
+    `;
+
+    if (cards.length) {
+      const drawCard = () => {
+        const key = cards[state.cardIdx];
+        const c = CONCEPTS[key];
+        document.getElementById("cardCount").textContent = `${state.cardIdx + 1} / ${cards.length}`;
+        document.getElementById("cardPair").innerHTML = `
+          <div class="card-front">
+            <span class="cat">${esc(c.cat)}</span>
+            <div class="term">${esc(key)}</div>
+            <div class="full">${esc(c.full)}</div>
+            <p class="def">${esc(c.def)}</p>
+          </div>
+          <div class="card-back">
+            <div>
+              <div class="label">핵심 키워드</div>
+              <div class="chips">${(c.keys || []).map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div>
+            </div>
+            <div>
+              <div class="label">PT에서 이렇게 쓰기</div>
+              <p>${esc(c.pt)}</p>
+            </div>
+            <div class="dots">${cards.map((_, i) =>
+              `<button class="dot${i === state.cardIdx ? " on" : ""}" data-dot="${i}" aria-label="${i + 1}번 카드"></button>`).join("")}</div>
+          </div>`;
+        document.querySelectorAll("[data-dot]").forEach((b) =>
+          b.addEventListener("click", () => { state.cardIdx = Number(b.dataset.dot); drawCard(); }));
+      };
+      document.getElementById("prevCard").onclick = () => { state.cardIdx = (state.cardIdx - 1 + cards.length) % cards.length; drawCard(); };
+      document.getElementById("nextCard").onclick = () => { state.cardIdx = (state.cardIdx + 1) % cards.length; drawCard(); };
+      drawCard();
+
+      // 기사 속 '관련 개념' 버튼 → 해당 카드로 이동
+      state.jumpToConcept = (key) => {
+        const i = cards.indexOf(key);
+        if (i >= 0) { state.cardIdx = i; drawCard(); }
+        document.getElementById("cardPair").scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+    } else {
+      state.jumpToConcept = () => { location.hash = "#/concepts"; };
+    }
+
+    const drawList = () => {
+      document.getElementById("articleList").innerHTML =
+        `<h2>오늘의 기사</h2>` +
+        issue.articles.map((a, i) => `
+          <button class="article-item${i === state.artIdx ? " on" : ""}" data-art="${i}">
+            <span class="row"><span class="tag">${esc(a.tag)}</span><span class="src">${esc(a.source)} · ${esc(a.minutes)}분</span></span>
+            <span class="title">${esc(a.title)}</span>
+          </button>`).join("");
+      document.querySelectorAll("[data-art]").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.artIdx = Number(b.dataset.art);
+          drawList(); drawReader();
+          if (window.innerWidth < 900) document.getElementById("reader").scrollIntoView({ behavior: "smooth" });
+        }));
+    };
+
+    const drawReader = () => {
+      const a = issue.articles[state.artIdx];
+      const saved = isSaved(issue.date, state.artIdx);
+      const pt = a.pt || {};
+      document.getElementById("reader").innerHTML = `
+        <div class="reader-top">
+          <div class="reader-meta">
+            <span class="badge">${esc(a.tag)}</span>
+            <span>${esc(a.source)} · ${esc(a.reporter)} · ${esc(a.published)}</span>
+          </div>
+          <div class="reader-actions">
+            <button class="btn${saved ? " saved" : ""}" id="bmBtn">${saved ? "북마크됨" : "북마크"}</button>
+            ${a.url
+              ? `<a class="btn primary" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>`
+              : `<span class="btn" aria-disabled="true" style="color:#64748B">원문 링크 미등록</span>`}
+          </div>
+        </div>
+        <h2 class="headline">${esc(a.title)}</h2>
+        <div class="summary-box"><strong>3줄 요약</strong> · ${esc(a.summary)}</div>
+        ${a.quote ? `
+        <blockquote class="quote">
+          “${esc(a.quote)}”
+          <footer>— ${esc(a.source)}, ${esc(a.published)}</footer>
+        </blockquote>` : ""}
+        <div class="concept-row">
+          ${a.concept ? `<span>관련 개념</span><button class="concept-link" id="conceptBtn">${esc(a.concept)}</button>` : ""}
+          <span>· 전문은 언론사 사이트에서 (새 탭)</span>
+        </div>
+        <section class="pt">
+          <div class="pt-title">PT 포인트</div>
+          <div>
+            <div class="pt-label">요약</div>
+            <p class="pt-summary">${esc(pt.summary)}</p>
+          </div>
+          <div class="pt-grid">
+            <div class="pt-box pros"><h3>장점</h3>${ul(pt.pros)}</div>
+            <div class="pt-box cons"><h3>한계 · 단점</h3>${ul(pt.cons)}</div>
+            <div class="pt-box fixes"><h3>극복 · 개선 방안</h3>${ul(pt.fixes)}</div>
+          </div>
+        </section>`;
+      document.getElementById("bmBtn").onclick = () => { toggleBookmark(issue.date, state.artIdx); drawReader(); };
+      const cb = document.getElementById("conceptBtn");
+      if (cb) cb.onclick = () => state.jumpToConcept(a.concept);
+    };
+
+    drawList();
+    drawReader();
+  }
+
+  /* ---------- 개념 카드 전체 ---------- */
+  function renderConcepts() {
+    const cats = ["전체", ...new Set(Object.values(CONCEPTS).map((c) => c.cat))];
+    const entries = Object.entries(CONCEPTS).filter(([, c]) =>
+      state.conceptFilter === "전체" || c.cat === state.conceptFilter);
+    app.innerHTML = `
+      <section class="masthead">
+        <div>
+          <div class="date">총 ${Object.keys(CONCEPTS).length}개</div>
+          <h1>개념 카드 모아보기</h1>
+        </div>
+        <div class="filter">${cats.map((c) =>
+          `<button class="${c === state.conceptFilter ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      </section>
+      <section class="grid">
+        ${entries.map(([key, c]) => `
+          <div class="mini-card">
+            <span class="cat">${esc(c.cat)}</span>
+            <span class="term">${esc(key)}</span>
+            <p>${esc(c.def)}</p>
+            <div class="chips">${(c.keys || []).map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div>
+          </div>`).join("")}
+      </section>`;
+    document.querySelectorAll("[data-cat]").forEach((b) =>
+      b.addEventListener("click", () => { state.conceptFilter = b.dataset.cat; renderConcepts(); }));
+  }
+
+  /* ---------- 지난 이슈 ---------- */
+  function renderArchive() {
+    app.innerHTML = `
+      <section class="masthead"><div><h1>지난 이슈</h1></div></section>
+      <section class="archive-list">
+        ${issues.map((it) => `
+          <a class="archive-item" href="#/day/${esc(it.date)}">
+            <span class="d">${fmtDate(it.date)}</span>
+            <span class="t">${esc(it.title || "")} · 기사 ${it.articles.length}개</span>
+          </a>`).join("")}
+      </section>`;
+  }
+
+  /* ---------- 북마크 ---------- */
+  function renderBookmarks() {
+    const items = loadBookmarks().map((id) => {
+      const [date, i] = id.split("|");
+      const issue = issues.find((x) => x.date === date);
+      const a = issue && issue.articles[Number(i)];
+      return a ? { date, i: Number(i), a } : null;
+    }).filter(Boolean);
+    app.innerHTML = `
+      <section class="masthead"><div><h1>북마크</h1></div><div class="meta">이 브라우저에만 저장됩니다</div></section>
+      <section class="archive-list">
+        ${items.length ? items.map(({ date, i, a }) => `
+          <a class="archive-item" href="#/day/${esc(date)}/${i}">
+            <span class="d">${esc(a.title)}</span>
+            <span class="t">${esc(a.tag)} · ${fmtDate(date)}</span>
+          </a>`).join("") : `<p class="empty">아직 북마크한 기사가 없습니다.</p>`}
+      </section>`;
+  }
+
+  /* ---------- 라우터 ---------- */
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/");
+    const page = parts[0] || "";
+    document.querySelectorAll("[data-nav]").forEach((a) => {
+      const nav = a.dataset.nav;
+      a.classList.toggle("active",
+        (nav === "today" && (page === "" || page === "day")) || nav === page);
+    });
+
+    if (page === "concepts") renderConcepts();
+    else if (page === "archive") renderArchive();
+    else if (page === "bookmarks") renderBookmarks();
+    else if (page === "day") {
+      state.cardIdx = 0;
+      state.artIdx = Number(parts[2]) || 0;
+      renderDay(issues.find((x) => x.date === parts[1]));
+    } else {
+      state.cardIdx = 0;
+      state.artIdx = 0;
+      renderDay(issues[0]);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
