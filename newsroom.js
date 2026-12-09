@@ -6,10 +6,18 @@
  * - 새 기사는 items 맨 위에 추가하세요 (최신순).
  */
 const NEWSROOM = {
-  updated: "2026-12-09",
+  updated: "2026-12-10",
   range: "2026.11.25 ~ 2026.12.09",
   home: "https://news.samsung.com/kr",
   items: [
+    {
+      date: "2026-12-09", category: "기술", type: "보도자료",
+      title: "삼성전자, AI 네트워크 활용해 피지컬 AI 실증",
+      url: "https://news.samsung.com/kr/%ec%82%bc%ec%84%b1%ec%a0%84%ec%9e%90-ai-%eb%84%a4%ed%8a%b8%ec%9b%8c%ed%81%ac-%ed%99%9c%ec%9a%a9%ed%95%b4-%ed%94%bc%ec%a7%80%ec%bb%ac-ai-%ec%8b%a4%ec%a6%9d",
+      summary: "SK텔레콤·KT와 함께 산업 현장에 AI를 접목한 5G 단독모드 통신망(AI RAN)을 깔고 로봇 활용을 시험했다. SK인천석유화학에서는 순찰 로봇과 CCTV 영상을 AI가 분석해 화재·작업자 이상을 감지하고, HD현대삼호 조선소에서는 네 발로 걷는 용접 로봇이 좁은 선박 내부를 스스로 이동하며 작업한다. 과기정통부·NIA의 '하이퍼 AI 네트워크 기반 조성' 사업의 일환이다.",
+      pt: "위험한 현장을 로봇이 맡으려면 끊김 없는 초저지연 통신이 먼저라는 근거. 산업 안전 문제 → 피지컬 AI + AI 네트워크 해결책으로 연결하기 좋다.",
+      concept: "AI-RAN"
+    },
     {
       date: "2026-12-09", category: "기업뉴스", type: "보도자료",
       title: "삼성전자, AI데이터센터 냉각 선도기업 미국 모덱서스 인수… AI 시대 미래 신성장 동력 확보",
