@@ -368,3 +368,26 @@ details.qa li span { color: #334155; }
 .practice-head h2 { margin: 0; font-family: var(--serif); font-size: 22px; color: #FFFFFF; }
 .practice-head span { font-size: 14px; color: #C7D2FE; }
 .practice p { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.9; }
+
+/* ===== 삼성전자 뉴스룸 탭 ===== */
+.nr-list { display: flex; flex-direction: column; gap: 28px; }
+.nr-day { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: start; }
+.nr-date { font-weight: 700; color: #1E3A8A; font-size: 15px; position: sticky; top: 90px; }
+.nr-items { display: flex; flex-direction: column; gap: 14px; }
+.nr-item { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+.nr-meta { display: flex; gap: 8px; font-size: 12px; font-weight: 700; }
+.nr-cat { background: #1428A0; color: #FFFFFF; padding: 3px 9px; border-radius: 6px; }
+.nr-type { background: #EEF2FF; color: #3730A3; padding: 3px 9px; border-radius: 6px; }
+.nr-item h2 { margin: 0; font-size: 18px; line-height: 1.45; }
+.nr-item h2 a { color: var(--ink); text-decoration: none; }
+.nr-item h2 a:hover { color: #1428A0; text-decoration: underline; }
+.nr-sum { margin: 0; font-size: 15px; line-height: 1.75; color: #334155; }
+.nr-pt { margin: 0; font-size: 14px; line-height: 1.7; background: #EDE9FE; color: #2E1065; border-radius: 10px; padding: 10px 14px; }
+.nr-pt strong { color: #5B21B6; margin-right: 8px; }
+.nr-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nr-note { font-size: 12px; color: var(--muted-2); }
+@media (max-width: 640px) {
+  .nr-day { grid-template-columns: 1fr; gap: 10px; }
+  .nr-date { position: static; }
+  .nr-item { padding: 18px; }
+}

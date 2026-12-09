@@ -10,7 +10,7 @@
   const issues = [...ISSUES].sort((a, b) => b.date.localeCompare(a.date));
 
   // 화면 상태
-  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체", deck: "today" };
+  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체", deck: "today", nrFilter: "전체", openConcept: "" };
   const SSAFY_LABEL = "SSAFY 빈출";
   const ssafyKeys = Object.keys(CONCEPTS).filter((k) => CONCEPTS[k].ssafy);
 
@@ -282,7 +282,7 @@
       </section>
       <section class="grid">
         ${entries.map(([key, c]) => `
-          <details class="mini-card">
+          <details class="mini-card" data-term="${esc(key)}">
             <summary>
               <span class="cat">${esc(c.cat)}${c.ssafy ? ` · <span class="ssafy-badge">${SSAFY_LABEL}</span>` : ""}</span>
               <span class="term">${esc(key)}</span>
@@ -294,6 +294,12 @@
       </section>`;
     document.querySelectorAll("[data-cat]").forEach((b) =>
       b.addEventListener("click", () => { state.conceptFilter = b.dataset.cat; renderConcepts(); }));
+    // 다른 화면에서 '관련 개념'으로 넘어온 경우 해당 카드 펼치기
+    if (state.openConcept) {
+      const el = [...document.querySelectorAll("details.mini-card")].find((d) => d.dataset.term === state.openConcept);
+      state.openConcept = "";
+      if (el) { el.open = true; setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50); }
+    }
   }
 
   /* ---------- 지난 이슈 ---------- */
@@ -328,6 +334,65 @@
       </section>`;
   }
 
+  /* ---------- 삼성전자 뉴스룸 ---------- */
+  function renderNewsroom() {
+    const NR = (typeof NEWSROOM !== "undefined") ? NEWSROOM : null;
+    if (!NR || !NR.items || !NR.items.length) {
+      app.innerHTML = `<p class="empty">뉴스룸 데이터가 없습니다. newsroom.js 를 확인하세요.</p>`;
+      return;
+    }
+    const cats = ["전체", ...new Set(NR.items.map((x) => x.category))];
+    const items = NR.items.filter((x) => state.nrFilter === "전체" || x.category === state.nrFilter);
+    // 날짜별 묶기 (최신순)
+    const groups = [];
+    for (const it of [...items].sort((a, b) => b.date.localeCompare(a.date))) {
+      const g = groups[groups.length - 1];
+      if (g && g.date === it.date) g.items.push(it); else groups.push({ date: it.date, items: [it] });
+    }
+    app.innerHTML = `
+      <section class="masthead">
+        <div>
+          <div class="date">${esc(NR.range || "")} · 업데이트 ${esc(NR.updated || "")}</div>
+          <h1>삼성전자 뉴스룸</h1>
+        </div>
+        <div class="meta"><a href="${esc(NR.home)}" target="_blank" rel="noopener noreferrer">뉴스룸 바로가기 ↗</a> · ${NR.items.length}건</div>
+      </section>
+      <div class="filter">${cats.map((c) =>
+        `<button class="${c === state.nrFilter ? "on" : ""}" data-nr="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <section class="nr-list">
+        ${groups.map((g) => `
+          <div class="nr-day">
+            <div class="nr-date">${fmtDate(g.date)}</div>
+            <div class="nr-items">
+              ${g.items.map((x) => `
+                <article class="nr-item">
+                  <div class="nr-meta">
+                    <span class="nr-cat">${esc(x.category)}</span>
+                    ${x.type ? `<span class="nr-type">${esc(x.type)}</span>` : ""}
+                  </div>
+                  <h2><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></h2>
+                  <p class="nr-sum">${esc(x.summary)}</p>
+                  ${x.pt ? `<p class="nr-pt"><strong>PT 연결</strong>${esc(x.pt)}</p>` : ""}
+                  <div class="nr-foot">
+                    ${x.concept && CONCEPTS[x.concept] ? `<button class="concept-link" data-nrc="${esc(x.concept)}">관련 개념 · ${esc(x.concept)}</button>` : ""}
+                    <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+                    ${x.urlNote ? `<span class="nr-note">${esc(x.urlNote)}</span>` : ""}
+                  </div>
+                </article>`).join("")}
+            </div>
+          </div>`).join("")}
+      </section>`;
+    document.querySelectorAll("[data-nr]").forEach((b) =>
+      b.addEventListener("click", () => { state.nrFilter = b.dataset.nr; renderNewsroom(); }));
+    document.querySelectorAll("[data-nrc]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const key = b.dataset.nrc;
+        state.conceptFilter = "전체";
+        state.openConcept = key;
+        location.hash = "#/concepts";
+      }));
+  }
+
   /* ---------- 라우터 ---------- */
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/");
@@ -341,6 +406,7 @@
     if (page === "concepts") renderConcepts();
     else if (page === "archive") renderArchive();
     else if (page === "bookmarks") renderBookmarks();
+    else if (page === "newsroom") renderNewsroom();
     else if (page === "day") {
       state.cardIdx = 0;
       state.artIdx = Number(parts[2]) || 0;

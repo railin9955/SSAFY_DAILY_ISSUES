@@ -27,6 +27,7 @@
       </a>
       <nav class="nav" aria-label="주 메뉴">
         <a href="#/" data-nav="today">오늘의 이슈</a>
+        <a href="#/newsroom" data-nav="newsroom">삼성전자 뉴스룸</a>
         <a href="#/concepts" data-nav="concepts">개념 카드</a>
         <a href="#/archive" data-nav="archive">지난 이슈</a>
         <a href="#/bookmarks" data-nav="bookmarks">북마크</a>
@@ -44,17 +45,18 @@
     // data.js → app.js 순서로, 매번 새로 받아 오기
     (function () {
       var v = window.__V || Date.now();
-      function load(src, next) {
+      function load(src, next, optional) {
         var s = document.createElement("script");
         s.src = src + "?v=" + v;
         s.onload = next;
-        s.onerror = function () {
+        s.onerror = optional ? next : function () {
           document.getElementById("app").innerHTML =
             '<p class="empty">데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>';
         };
         document.body.appendChild(s);
       }
-      load("data.js", function () { load("app.js"); });
+      // newsroom.js 는 없어도 사이트가 동작하도록 선택적으로 불러옴
+      load("data.js", function () { load("newsroom.js", function () { load("app.js"); }, true); });
     })();
   </script>
 </body>
