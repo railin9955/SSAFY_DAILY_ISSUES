@@ -45,3 +45,24 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`data.js OK — 개념 ${Object.keys(CONCEPTS).length}개, 날짜 ${ISSUES.length}개`);
+
+// ---- newsroom.js 검사 (파일이 있을 때만) ----
+const nrPath = path.join(__dirname, "..", "newsroom.js");
+if (fs.existsSync(nrPath)) {
+  const nctx = {};
+  vm.createContext(nctx);
+  vm.runInContext(fs.readFileSync(nrPath, "utf8") + "\n;this.NEWSROOM = NEWSROOM;", nctx);
+  const NR = nctx.NEWSROOM, nerr = [], urls = new Set();
+  if (!NR || !Array.isArray(NR.items)) nerr.push("NEWSROOM.items 가 배열이 아닙니다");
+  (NR && NR.items || []).forEach((x, i) => {
+    const at = `뉴스룸 ${i + 1}번(${x.title || "제목 없음"})`;
+    for (const f of ["date", "category", "title", "url", "summary"]) if (!x[f]) nerr.push(`${at}: ${f} 누락`);
+    if (x.date && !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) nerr.push(`${at}: 날짜 형식 오류`);
+    if (x.url && !/^https?:\/\//.test(x.url)) nerr.push(`${at}: url 형식 오류`);
+    if (urls.has(x.url)) nerr.push(`${at}: 중복 url`);
+    urls.add(x.url);
+    if (x.concept && !CONCEPTS[x.concept]) nerr.push(`${at}: concept '${x.concept}' 가 CONCEPTS 에 없음`);
+  });
+  if (nerr.length) { console.error("newsroom.js 검사 실패:\n- " + nerr.join("\n- ")); process.exit(1); }
+  console.log(`newsroom.js OK — ${NR.items.length}건`);
+}
