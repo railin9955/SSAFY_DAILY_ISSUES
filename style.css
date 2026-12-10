@@ -461,3 +461,8 @@ details.qa li span { color: #334155; }
 .layer.people { background: #EDE9FE; } .layer.people b { color: #5B21B6; }
 .closing { font-family: var(--serif); background: #1E1B4B; color: #EEF2FF !important; border-radius: 12px; padding: 14px 18px; }
 .guide[hidden], .pt[hidden] { display: none !important; }
+
+/* 발표문 */
+.speech-src { color: #C7D2FE; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.speech-src:hover { color: #FFFFFF; }
+.practice p.speech-tip { font-family: var(--sans); font-size: 13px; line-height: 1.6; color: #A5B4FC; }

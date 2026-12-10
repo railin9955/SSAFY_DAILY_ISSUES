@@ -43,6 +43,26 @@
       ${qaHtml(c.qa)}`;
   }
 
+  // 그날 기사 1개를 골라 '쉬운 PT 가이드'를 발표문으로 풀어 쓴 것
+  function speechHtml(issue) {
+    const sp = issue.speech;
+    const a = sp && issue.articles[sp.article];
+    if (!sp || !sp.text || !a) return "";
+    const chars = sp.text.replace(/\s/g, "").length;
+    const min = Math.max(1, Math.round(chars / 300 * 2) / 2);
+    const isToday = issue.date === issues[0].date;
+    return `
+      <section class="practice">
+        <div class="practice-head">
+          <h2>${isToday ? "오늘의" : "이날의"} 발표문</h2>
+          <span>약 ${min}분 · ${chars}자</span>
+        </div>
+        <a class="speech-src" href="#/day/${esc(issue.date)}/${sp.article}">주제 기사 · ${esc(a.title)}</a>
+        <p>${esc(sp.text)}</p>
+        <p class="speech-tip">정의 → 왜 지금 → 장점 → 우려 → 해결(제도·사회) → 균형 마무리 순서입니다. 기술적인 해결책 대신 비전공자가 말할 수 있는 제도·사람 관점의 방안으로 구성했습니다.</p>
+      </section>`;
+  }
+
   // 비전공자용 PT 가이드: 정의 → 왜 지금 → 장점 → 활용 사례 → 우려(관점별) → 해결(기술·제도·사회) → 균형 마무리
   function guideHtml(g, hidden) {
     const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join("");
@@ -162,14 +182,7 @@
         <article class="reader" id="reader"></article>
       </section>
 
-      ${issue.practice ? `
-      <section class="practice">
-        <div class="practice-head">
-          <h2>오늘의 1분 PT 연습</h2>
-          <span>${esc(issue.practice.topic)}</span>
-        </div>
-        <p>“${esc(issue.practice.text)}”</p>
-      </section>` : ""}
+      ${speechHtml(issue)}
     `;
 
     if (todayCards.length || ssafyKeys.length) {

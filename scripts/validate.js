@@ -28,6 +28,10 @@ for (const it of ISSUES || []) {
   dates.add(it.date);
   for (const k of it.cards || []) if (!CONCEPTS[k]) errors.push(`${it.date}: cards 의 '${k}' 가 CONCEPTS 에 없음`);
   if (!Array.isArray(it.articles) || !it.articles.length) errors.push(`${it.date}: articles 없음`);
+  if (it.speech) {
+    if (!it.speech.text) errors.push(`${it.date}: speech.text 누락`);
+    if (!Number.isInteger(it.speech.article) || !(it.articles || [])[it.speech.article]) errors.push(`${it.date}: speech.article 이 기사 번호(0부터)와 맞지 않음`);
+  }
   (it.articles || []).forEach((a, i) => {
     const at = `${it.date} 기사 ${i + 1}`;
     for (const f of ["tag", "title", "source", "summary"]) if (!a[f]) errors.push(`${at}: ${f} 누락`);
