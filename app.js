@@ -238,7 +238,7 @@
           <footer>— ${esc(a.source)}, ${esc(a.published)}</footer>
         </blockquote>` : ""}
         <div class="concept-row">
-          ${a.concept ? `<span>관련 개념</span><button class="concept-link" id="conceptBtn">${esc(a.concept)}</button>` : ""}
+          ${a.concept ? `<span>관련 개념</span><button class="concept-link" id="conceptBtn">${esc(a.concept)}</button>${CONCEPTS[a.concept] ? `<a href="#/glossary/${encodeURIComponent(a.concept)}">용어 사전에서 보기</a>` : ""}` : ""}
           <span>· 전문은 언론사 사이트에서 (새 탭)</span>
         </div>
         <section class="pt">
@@ -386,11 +386,145 @@
       b.addEventListener("click", () => { state.nrFilter = b.dataset.nr; renderNewsroom(); }));
     document.querySelectorAll("[data-nrc]").forEach((b) =>
       b.addEventListener("click", () => {
-        const key = b.dataset.nrc;
-        state.conceptFilter = "전체";
-        state.openConcept = key;
-        location.hash = "#/concepts";
+        location.hash = "#/glossary/" + encodeURIComponent(b.dataset.nrc);
       }));
+  }
+
+  /* ---------- IT 용어 사전 ---------- */
+  const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  const CHO_BASE = { "ㄲ": "ㄱ", "ㄸ": "ㄷ", "ㅃ": "ㅂ", "ㅆ": "ㅅ", "ㅉ": "ㅈ" };
+  const INDEX_KEYS = ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ","A–Z"];
+  function indexKey(term) {
+    const c = term.trim().charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) { const ch = CHO[Math.floor((c - 0xAC00) / 588)]; return CHO_BASE[ch] || ch; }
+    return "A–Z";
+  }
+  const norm = (t) => String(t || "").toLowerCase().replace(/\s+/g, "");
+
+  // 용어별 검색어: 용어 자체 + '·'로 나뉜 조각 + 별칭
+  function matchWords(term, c) {
+    const words = [term, ...term.split("·"), ...(c.aliases || [])].map((w) => w.trim()).filter((w) => w.length >= 2);
+    return [...new Set(words.map(norm))];
+  }
+
+  // 이 용어와 관련된 기사(오늘의 이슈) + 뉴스룸 소식
+  function relatedFor(term, c) {
+    const words = matchWords(term, c);
+    const hit = (text) => { const t = norm(text); return words.some((w) => t.includes(w)); };
+    const arts = [];
+    issues.forEach((it) => it.articles.forEach((a, i) => {
+      const direct = a.concept === term;
+      if (direct || hit(a.title) || hit(a.summary)) arts.push({ direct, date: it.date, i, a });
+    }));
+    arts.sort((x, y) => (y.direct - x.direct) || y.date.localeCompare(x.date));
+    const NR = (typeof NEWSROOM !== "undefined" && NEWSROOM.items) ? NEWSROOM.items : [];
+    const news = NR.filter((x) => x.concept === term || hit(x.title))
+      .sort((x, y) => y.date.localeCompare(x.date));
+    return { arts: arts.slice(0, 5), artTotal: arts.length, news: news.slice(0, 3) };
+  }
+
+  function glossaryEntryHtml(term, c, open) {
+    const rel = relatedFor(term, c);
+    const examples = [...(c.uses || []), ...(c.cases || [])];
+    const cnt = examples.length + rel.artTotal + rel.news.length;
+    return `
+      <details class="g-entry" id="g-${encodeURIComponent(term)}" data-term="${esc(term)}"${open ? " open" : ""}>
+        <summary>
+          <div class="g-head">
+            <span class="g-term">${esc(term)}</span>
+            <span class="g-full">${esc(c.full || "")}</span>
+          </div>
+          <div class="g-badges">
+            <span class="g-cat">${esc(c.cat || "")}</span>
+            ${c.ssafy ? `<span class="g-ssafy">SSAFY 빈출</span>` : ""}
+            ${cnt ? `<span class="g-count">사례·기사 ${cnt}</span>` : ""}
+          </div>
+          <p class="g-def">${esc(c.def)}</p>
+        </summary>
+        <div class="g-body">
+          ${(c.keys && c.keys.length) ? `<div class="chips">${c.keys.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div>` : ""}
+          ${examples.length ? `<div class="g-sec"><h3>활용 사례</h3><ul>${examples.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+          ${(c.pros || c.cons || c.fixes) ? `<div class="g-pcf">
+            ${c.pros ? `<div class="pt-box pros"><h3>장점</h3>${ul(c.pros)}</div>` : ""}
+            ${c.cons ? `<div class="pt-box cons"><h3>리스크</h3>${ul(c.cons)}</div>` : ""}
+            ${c.fixes ? `<div class="pt-box fixes"><h3>해결</h3>${ul(c.fixes)}</div>` : ""}
+          </div>` : ""}
+          ${rel.arts.length ? `<div class="g-sec"><h3>이슈가 된 기사 <span class="count-sm">${rel.artTotal}</span></h3>
+            <ul class="g-arts">${rel.arts.map(({ date, i, a }) => `
+              <li>
+                <a href="#/day/${esc(date)}/${i}" class="g-art-title">${esc(a.title)}</a>
+                <span class="g-art-meta">${esc(a.source)} · ${esc(date.replace(/-/g, "."))}</span>
+                ${a.url ? `<a class="g-out" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">원문 ↗</a>` : ""}
+              </li>`).join("")}</ul></div>` : ""}
+          ${rel.news.length ? `<div class="g-sec"><h3>삼성전자 뉴스룸</h3>
+            <ul class="g-arts">${rel.news.map((x) => `
+              <li>
+                <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" class="g-art-title">${esc(x.title)} ↗</a>
+                <span class="g-art-meta">${esc(x.category)} · ${esc(x.date.replace(/-/g, "."))}</span>
+              </li>`).join("")}</ul></div>` : ""}
+          <div class="g-sec"><h3>PT에서 이렇게 쓰기</h3><p>${esc(c.pt)}</p></div>
+          ${qaHtml(c.qa)}
+        </div>
+      </details>`;
+  }
+
+  function renderGlossary(openTerm) {
+    const all = Object.entries(CONCEPTS).sort(([a], [b]) => {
+      const ka = INDEX_KEYS.indexOf(indexKey(a)), kb = INDEX_KEYS.indexOf(indexKey(b));
+      return (ka - kb) || a.localeCompare(b, "ko");
+    });
+    const cats = ["전체", "SSAFY 빈출", ...new Set(all.map(([, c]) => c.cat).filter(Boolean))];
+    app.innerHTML = `
+      <section class="masthead">
+        <div>
+          <div class="date">총 ${all.length}개 · SSAFY 빈출 ${all.filter(([, c]) => c.ssafy).length}개</div>
+          <h1>IT 용어 사전</h1>
+        </div>
+        <div class="meta">용어를 누르면 활용 사례와 관련 기사가 펼쳐집니다</div>
+      </section>
+      <div class="g-tools">
+        <label class="g-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="gq" type="search" placeholder="용어·뜻·키워드 검색 (예: 환각, 클라우드, 보안)" aria-label="용어 검색" value="${esc(state.gq || "")}">
+        </label>
+        <div class="filter">${cats.map((c) => `<button class="${c === (state.gCat || "전체") ? "on" : ""}" data-gcat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+        <nav class="g-index" aria-label="초성 색인" id="gIndex"></nav>
+      </div>
+      <section id="gList" class="g-list"></section>`;
+
+    const drawList = () => {
+      const q = norm(state.gq);
+      const cat = state.gCat || "전체";
+      const rows = all.filter(([k, c]) =>
+        (cat === "전체" || (cat === "SSAFY 빈출" ? c.ssafy : c.cat === cat)) &&
+        (!q || [k, c.full, c.def, ...(c.keys || []), ...(c.aliases || [])].some((t) => norm(t).includes(q))));
+      const groups = {};
+      rows.forEach(([k, c]) => { (groups[indexKey(k)] = groups[indexKey(k)] || []).push([k, c]); });
+      const keys = INDEX_KEYS.filter((k) => groups[k]);
+      const openAll = rows.length <= 3;
+      document.getElementById("gIndex").innerHTML = INDEX_KEYS.map((k) =>
+        groups[k] ? `<a href="#" data-gidx="${k}">${k}</a>` : `<span>${k}</span>`).join("");
+      document.getElementById("gList").innerHTML = rows.length ? keys.map((k) => `
+        <div class="g-group" id="gi-${k}">
+          <div class="g-letter">${k}</div>
+          <div class="g-items">${groups[k].map(([t, c]) => glossaryEntryHtml(t, c, openAll || t === openTerm)).join("")}</div>
+        </div>`).join("") : `<p class="empty">'${esc(state.gq)}'에 맞는 용어가 없습니다.</p>`;
+      document.querySelectorAll("[data-gidx]").forEach((a) => a.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.getElementById("gi-" + a.dataset.gidx).scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+    };
+    document.getElementById("gq").addEventListener("input", (e) => { state.gq = e.target.value; drawList(); });
+    document.querySelectorAll("[data-gcat]").forEach((b) => b.addEventListener("click", () => {
+      state.gCat = b.dataset.gcat;
+      document.querySelectorAll("[data-gcat]").forEach((x) => x.classList.toggle("on", x === b));
+      drawList();
+    }));
+    drawList();
+    if (openTerm) {
+      const el = document.getElementById("g-" + encodeURIComponent(openTerm));
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    }
   }
 
   /* ---------- 라우터 ---------- */
@@ -407,6 +541,12 @@
     else if (page === "archive") renderArchive();
     else if (page === "bookmarks") renderBookmarks();
     else if (page === "newsroom") renderNewsroom();
+    else if (page === "glossary") {
+      const t = parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : "";
+      if (t) { state.gq = ""; state.gCat = "전체"; }
+      renderGlossary(t);
+      if (t) return;
+    }
     else if (page === "day") {
       state.cardIdx = 0;
       state.artIdx = Number(parts[2]) || 0;
