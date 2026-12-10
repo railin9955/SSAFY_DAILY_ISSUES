@@ -10,7 +10,7 @@
   const issues = [...ISSUES].sort((a, b) => b.date.localeCompare(a.date));
 
   // 화면 상태
-  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체", deck: "today", nrFilter: "전체", openConcept: "" };
+  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체", deck: "today", nrFilter: "전체", openConcept: "", ptab: "guide" };
   const SSAFY_LABEL = "SSAFY 빈출";
   const ssafyKeys = Object.keys(CONCEPTS).filter((k) => CONCEPTS[k].ssafy);
 
@@ -41,6 +41,33 @@
         <ul class="cb-list">${c.cases.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       </div>` : ""}
       ${qaHtml(c.qa)}`;
+  }
+
+  // 비전공자용 PT 가이드: 정의 → 왜 지금 → 장점 → 활용 사례 → 우려(관점별) → 해결(기술·제도·사회) → 균형 마무리
+  function guideHtml(g, hidden) {
+    const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join("");
+    return `<section class="guide"${hidden ? " hidden" : ""}>
+      <p class="guide-order">말하는 순서 · 정의 → 왜 지금 → 장점 → 우려 → 해결(기술·제도·사회) → 균형 마무리</p>
+      <ol class="guide-steps">
+        <li><h3>한 줄로 말하면</h3><p>${esc(g.easy)}</p></li>
+        <li><h3>왜 지금 이슈일까</h3><p>${esc(g.why)}</p></li>
+        <li class="g2">
+          <div><h3>생각해 볼 장점</h3><ul>${li(g.pros)}</ul></div>
+          <div><h3>활용 사례</h3><ul>${li(g.cases)}</ul></div>
+        </li>
+        <li><h3>우려되는 지점</h3>
+          <ul class="concerns">${(g.concerns || []).map((c) => `<li><span class="lens">${esc(c.lens)}</span>${esc(c.text)}</li>`).join("")}</ul>
+        </li>
+        <li><h3>개선 방안 · 3층으로</h3>
+          <div class="layers">
+            <div class="layer tech"><b>기술</b><span>${esc(g.fixes && g.fixes.tech)}</span></div>
+            <div class="layer rule"><b>제도</b><span>${esc(g.fixes && g.fixes.rule)}</span></div>
+            <div class="layer people"><b>사회</b><span>${esc(g.fixes && g.fixes.people)}</span></div>
+          </div>
+        </li>
+        <li><h3>균형 잡힌 마무리</h3><p class="closing">“${esc(g.close)}”</p></li>
+      </ol>
+    </section>`;
   }
 
   // 예상 꼬리질문 (접어서 보기)
@@ -241,7 +268,12 @@
           ${a.concept ? `<span>관련 개념</span><button class="concept-link" id="conceptBtn">${esc(a.concept)}</button>${CONCEPTS[a.concept] ? `<a href="#/glossary/${encodeURIComponent(a.concept)}">용어 사전에서 보기</a>` : ""}` : ""}
           <span>· 전문은 언론사 사이트에서 (새 탭)</span>
         </div>
-        <section class="pt">
+        ${a.guide ? `<div class="pt-tabs" role="tablist" aria-label="PT 보기 방식">
+          <button role="tab" data-ptab="guide" class="${state.ptab !== "deep" ? "on" : ""}">쉬운 PT 가이드</button>
+          <button role="tab" data-ptab="deep" class="${state.ptab === "deep" ? "on" : ""}">PT 포인트 · 심화</button>
+        </div>` : ""}
+        ${a.guide ? guideHtml(a.guide, state.ptab === "deep") : ""}
+        <section class="pt"${a.guide && state.ptab !== "deep" ? " hidden" : ""}>
           <div class="pt-title">PT 포인트</div>
           <div>
             <div class="pt-label">요약</div>
@@ -257,6 +289,9 @@
           ${a.note ? `<p class="note">확인 필요 · ${esc(a.note)}</p>` : ""}
         </section>`;
       document.getElementById("bmBtn").onclick = () => { toggleBookmark(issue.date, state.artIdx); drawReader(); };
+      document.querySelectorAll("[data-ptab]").forEach((b) => b.addEventListener("click", () => {
+        state.ptab = b.dataset.ptab; drawReader();
+      }));
       const cb = document.getElementById("conceptBtn");
       if (cb) cb.onclick = () => state.jumpToConcept(a.concept);
     };

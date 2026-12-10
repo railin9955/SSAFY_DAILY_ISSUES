@@ -34,6 +34,13 @@ for (const it of ISSUES || []) {
     if (a.url && !/^https?:\/\//.test(a.url)) errors.push(`${at}: url 형식 오류`);
     if (a.quote && a.quote.length > 120) errors.push(`${at}: quote 가 너무 깁니다 (120자 이하)`);
     if (a.concept && !CONCEPTS[a.concept]) errors.push(`${at}: concept '${a.concept}' 가 CONCEPTS 에 없음`);
+    if (a.guide) {
+      const g = a.guide;
+      for (const f of ["easy", "why", "close"]) if (!g[f]) errors.push(`${at}: guide.${f} 누락`);
+      for (const f of ["pros", "cases"]) if (!isStrArr(g[f])) errors.push(`${at}: guide.${f} 누락`);
+      if (!Array.isArray(g.concerns) || !g.concerns.length || g.concerns.some((c) => !c.lens || !c.text)) errors.push(`${at}: guide.concerns 형식 오류`);
+      if (!g.fixes || !g.fixes.tech || !g.fixes.rule || !g.fixes.people) errors.push(`${at}: guide.fixes(tech/rule/people) 누락`);
+    }
     const pt = a.pt || {};
     if (!pt.summary) errors.push(`${at}: pt.summary 누락`);
     for (const f of ["pros", "cons", "fixes"]) if (!isStrArr(pt[f])) errors.push(`${at}: pt.${f} 누락`);
