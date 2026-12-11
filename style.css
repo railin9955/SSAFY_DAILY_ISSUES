@@ -466,3 +466,11 @@ details.qa li span { color: #334155; }
 .speech-src { color: #C7D2FE; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .speech-src:hover { color: #FFFFFF; }
 .practice p.speech-tip { font-family: var(--sans); font-size: 13px; line-height: 1.6; color: #A5B4FC; }
+
+/* 기사별 SSAFY 빈출 키워드 */
+.sk-box { margin-top: 6px; border: 1px dashed #A5B4FC; background: #F8FAFF; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sk-box h3 { margin: 0; font-size: 14px; color: #3730A3; }
+.sk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-chip { background: #4338CA; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 999px; }
+.sk-chip:hover { background: #312E81; color: #FFFFFF; }
+.sk-tip { margin: 0; font-size: 13px; line-height: 1.6; color: #475569; }

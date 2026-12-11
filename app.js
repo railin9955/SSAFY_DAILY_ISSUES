@@ -64,7 +64,24 @@
   }
 
   // 비전공자용 PT 가이드: 정의 → 왜 지금 → 장점 → 활용 사례 → 우려(관점별) → 해결(기술·제도·사회) → 균형 마무리
-  function guideHtml(g, hidden) {
+  // 기사에 붙일 SSAFY 빈출 키워드: 직접 지정(ssafyKeys) → 없으면 제목·요약·가이드 글에서 자동으로 찾기
+  function ssafyKeysFor(a) {
+    const valid = (k) => CONCEPTS[k] && CONCEPTS[k].ssafy;
+    if (Array.isArray(a.ssafyKeys) && a.ssafyKeys.length) return a.ssafyKeys.filter(valid);
+    const text = norm([a.title, a.summary, a.concept, a.guide && JSON.stringify(a.guide)].join(" "));
+    return ssafyKeys.filter((k) => matchWords(k, CONCEPTS[k]).some((w) => text.includes(w))).slice(0, 4);
+  }
+
+  function ssafyChipsHtml(keys) {
+    if (!keys.length) return "";
+    return `<div class="sk-box">
+      <h3>PT에 활용할 SSAFY 빈출 키워드</h3>
+      <div class="sk-chips">${keys.map((k) => `<a class="sk-chip" href="#/glossary/${encodeURIComponent(k)}" title="${esc(CONCEPTS[k].def)}">${esc(k)}</a>`).join("")}</div>
+      <p class="sk-tip">키워드를 누르면 용어 사전에서 뜻·장점·리스크·해결을 볼 수 있어요. 발표에서 "이 이슈는 ○○와도 연결됩니다"처럼 한 번 짚어 주면 좋습니다.</p>
+    </div>`;
+  }
+
+  function guideHtml(g, hidden, keys) {
     const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join("");
     return `<section class="guide"${hidden ? " hidden" : ""}>
       <p class="guide-order">말하는 순서 · 정의 → 왜 지금 → 장점 → 우려 → 해결(기술·제도·사회) → 균형 마무리</p>
@@ -87,6 +104,7 @@
         </li>
         <li><h3>균형 잡힌 마무리</h3><p class="closing">“${esc(g.close)}”</p></li>
       </ol>
+      ${ssafyChipsHtml(keys || [])}
     </section>`;
   }
 
@@ -285,7 +303,7 @@
           <button role="tab" data-ptab="guide" class="${state.ptab !== "deep" ? "on" : ""}">쉬운 PT 가이드</button>
           <button role="tab" data-ptab="deep" class="${state.ptab === "deep" ? "on" : ""}">PT 포인트 · 심화</button>
         </div>` : ""}
-        ${a.guide ? guideHtml(a.guide, state.ptab === "deep") : ""}
+        ${a.guide ? guideHtml(a.guide, state.ptab === "deep", ssafyKeysFor(a)) : ""}
         <section class="pt"${a.guide && state.ptab !== "deep" ? " hidden" : ""}>
           <div class="pt-title">PT 포인트</div>
           <div>

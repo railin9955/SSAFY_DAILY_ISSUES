@@ -45,6 +45,10 @@ for (const it of ISSUES || []) {
       if (!Array.isArray(g.concerns) || !g.concerns.length || g.concerns.some((c) => !c.lens || !c.text)) errors.push(`${at}: guide.concerns 형식 오류`);
       if (!g.fixes || !g.fixes.tech || !g.fixes.rule || !g.fixes.people) errors.push(`${at}: guide.fixes(tech/rule/people) 누락`);
     }
+    if (a.ssafyKeys) {
+      if (!Array.isArray(a.ssafyKeys)) errors.push(`${at}: ssafyKeys 는 배열이어야 함`);
+      else a.ssafyKeys.forEach((k) => { if (!CONCEPTS[k] || !CONCEPTS[k].ssafy) errors.push(`${at}: ssafyKeys '${k}' 는 SSAFY 빈출 개념이 아님`); });
+    }
     const pt = a.pt || {};
     if (!pt.summary) errors.push(`${at}: pt.summary 누락`);
     for (const f of ["pros", "cons", "fixes"]) if (!isStrArr(pt[f])) errors.push(`${at}: pt.${f} 누락`);
