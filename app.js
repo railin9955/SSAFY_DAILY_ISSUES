@@ -10,7 +10,7 @@
   const issues = [...ISSUES].sort((a, b) => b.date.localeCompare(a.date));
 
   // 화면 상태
-  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체", deck: "today", nrFilter: "전체", openConcept: "", ptab: "guide" };
+  const state = { cardIdx: 0, artIdx: 0, conceptFilter: "전체", deck: "today", nrFilter: "전체", openConcept: "", ptab: "guide", inFilter: "전체" };
   const SSAFY_LABEL = "SSAFY 빈출";
   const ssafyKeys = Object.keys(CONCEPTS).filter((k) => CONCEPTS[k].ssafy);
 
@@ -81,6 +81,18 @@
     </div>`;
   }
 
+  // 해결 방안에 연결할 기술 (SSAFY 빈출 개념의 solve 문장, 비전공자용)
+  const NOT_TECH = ["AI 윤리", "AI와 일자리", "디지털 전환"];
+  function techLinkHtml(keys) {
+    const ks = (keys || []).filter((k) => CONCEPTS[k] && CONCEPTS[k].solve)
+      .sort((a, b) => NOT_TECH.includes(a) - NOT_TECH.includes(b)).slice(0, 3);
+    if (!ks.length) return "";
+    const t = ks.filter((k) => !NOT_TECH.includes(k));
+    return `<div class="techlink"><h4>이런 기술을 연결해 보세요</h4><ul>${ks.map((k) =>
+      `<li><a href="#/glossary/${encodeURIComponent(k)}">${esc(k)}</a><span>${esc(CONCEPTS[k].solve)}</span></li>`).join("")}</ul>
+      ${t.length ? `<p class="tl-say">발표에서는 이렇게: “기술적으로는 <b>${t.map(esc).join("</b>, <b>")}</b> 같은 기술을 연결해 이 문제를 줄이는 방안도 생각해 볼 수 있습니다.”</p>` : ""}</div>`;
+  }
+
   function guideHtml(g, hidden, keys) {
     const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join("");
     return `<section class="guide"${hidden ? " hidden" : ""}>
@@ -101,6 +113,7 @@
             <div class="layer rule"><b>제도</b><span>${esc(g.fixes && g.fixes.rule)}</span></div>
             <div class="layer people"><b>사회</b><span>${esc(g.fixes && g.fixes.people)}</span></div>
           </div>
+          ${techLinkHtml(keys)}
         </li>
         <li><h3>균형 잡힌 마무리</h3><p class="closing">“${esc(g.close)}”</p></li>
       </ol>
@@ -438,7 +451,7 @@
                   </div>
                   <h2><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></h2>
                   <p class="nr-sum">${esc(x.summary)}</p>
-                  ${x.pt ? `<p class="nr-pt"><strong>PT 연결</strong>${esc(x.pt)}</p>` : ""}
+            ${x.pt ? `<p class="nr-pt"><strong>PT 연결</strong>${esc(x.pt)}</p>` : ""}
                   <div class="nr-foot">
                     ${x.concept && CONCEPTS[x.concept] ? `<button class="concept-link" data-nrc="${esc(x.concept)}">관련 개념 · ${esc(x.concept)}</button>` : ""}
                     <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
@@ -593,6 +606,187 @@
     }
   }
 
+  /* ---------- 삼성SDS 인사이트 ---------- */
+  function renderInsights() { renderFeed(typeof INSIGHTS !== "undefined" ? INSIGHTS : null, "삼성SDS 인사이트", "인사이트 바로가기", renderInsights); }
+  function renderMsit() { renderFeed(typeof MSIT !== "undefined" ? MSIT : null, "과기정통부 ICT", "보도자료 목록 바로가기", renderMsit); }
+  function renderFeed(IN, heading, homeLabel, again) {
+    if (state.feed !== heading) { state.feed = heading; state.inFilter = "전체"; }
+    if (!IN || !IN.items || !IN.items.length) {
+      app.innerHTML = `<p class="empty">데이터가 없습니다.</p>`;
+      return;
+    }
+    const cats = ["전체", ...new Set(IN.items.map((x) => x.category))];
+    const items = IN.items.filter((x) => state.inFilter === "전체" || x.category === state.inFilter)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join("");
+    app.innerHTML = `
+      <section class="masthead">
+        <div>
+          <div class="date">${esc(IN.note || "")} · 업데이트 ${esc(IN.updated || "")}</div>
+          <h1>${esc(heading)}</h1>
+        </div>
+        <div class="meta"><a href="${esc(IN.home)}" target="_blank" rel="noopener noreferrer">${esc(homeLabel)} ↗</a> · ${IN.items.length}건</div>
+      </section>
+      <div class="filter">${cats.map((c) =>
+        `<button class="${c === state.inFilter ? "on" : ""}" data-in="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <section class="nr-items">
+        ${items.map((x) => `
+          <article class="nr-item in-item">
+            <div class="nr-meta">
+              <span class="nr-cat in-cat">${esc(x.category)}</span>
+              ${x.badge ? `<span class="nr-type">${esc(x.badge)}</span>` : ""}
+              <span class="in-date">${esc(x.date.replace(/-/g, "."))}</span>
+            </div>
+            <h2><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></h2>
+            <p class="nr-sum">${esc(x.summary)}</p>
+            ${(x.problems || x.directions) ? `<div class="in-pd">
+              ${x.problems ? `<div class="in-box prob"><h3>짚은 문제</h3><ul>${li(x.problems)}</ul></div>` : ""}
+              ${x.directions ? `<div class="in-box dir"><h3>해결 방향 (제도·사람 관점)</h3><ul>${li(x.directions)}</ul></div>` : ""}
+            </div>` : ""}
+            ${techLinkHtml(x.ssafyKeys)}
+            ${x.pt ? `<p class="nr-pt"><strong>PT 연결</strong>${esc(x.pt)}</p>` : ""}
+            ${ssafyChipsHtml((x.ssafyKeys || []).filter((k) => CONCEPTS[k] && CONCEPTS[k].ssafy))}
+            <div class="nr-foot">
+              <a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>
+            </div>
+          </article>`).join("")}
+      </section>`;
+    document.querySelectorAll("[data-in]").forEach((b) =>
+      b.addEventListener("click", () => { state.inFilter = b.dataset.in; again(); }));
+  }
+
+  /* ---------- 적성 연습 (GSAT 쉬운 버전 + CT) ---------- */
+  const QZ_KEY = "itdaily.quiz.v1";
+  const qzLoad = () => { try { return JSON.parse(localStorage.getItem(QZ_KEY)) || {}; } catch (e) { return {}; } };
+  const qzSave = (v) => { try { localStorage.setItem(QZ_KEY, JSON.stringify(v)); } catch (e) {} };
+  const qz = { set: 0, sec: "gsat", picks: {}, done: false, instant: true, timer: true, start: 0, tick: null };
+  const QZ_NAME = { gsat: "GSAT 쉬운 버전", ct: "CT 비전공 수준" };
+
+  function qzReset() { qz.picks = {}; qz.done = false; qz.start = Date.now(); }
+  function qzTime() {
+    const s = Math.floor((Date.now() - qz.start) / 1000);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function renderQuiz() {
+    if (qz.tick) { clearInterval(qz.tick); qz.tick = null; }
+    const Q = (typeof QUIZ !== "undefined") ? QUIZ : null;
+    if (!Q || !Q.sets || !Q.sets.length) {
+      app.innerHTML = `<p class="empty">문제 데이터가 없습니다. quiz.js 를 확인하세요.</p>`;
+      return;
+    }
+    if (!qz.start) qz.start = Date.now();
+    const set = Q.sets[qz.set], list = set[qz.sec] || [];
+    const rec = qzLoad(), recKey = `${set.id}.${qz.sec}`;
+    const answered = Object.keys(qz.picks).length;
+    const correct = list.filter((x, i) => qz.picks[i] === x.answer).length;
+    const showAns = (i) => qz.done || (qz.instant && qz.picks[i] !== undefined);
+    const tableHtml = (t) => t ? `<div class="qz-table"><table>
+        <thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+        <tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>` : "";
+
+    app.innerHTML = `
+      <section class="masthead">
+        <div>
+          <div class="date">SSAFY 적성진단 대비 · 한 세트 = GSAT 7문제 + CT 5문제</div>
+          <h1>적성 연습</h1>
+        </div>
+        <div class="meta">${Q.sets.length}세트 · ${Q.sets.length * 12}문제</div>
+      </section>
+
+      <section class="qz-panel">
+        <div class="qz-row">
+          <span class="qz-label">세트</span>
+          <div class="filter">${Q.sets.map((st, i) => {
+            const g = rec[`${st.id}.gsat`], c = rec[`${st.id}.ct`];
+            const badge = (g || c) ? ` <small>${g ? g.best + "/" + st.gsat.length : "-"} · ${c ? c.best + "/" + st.ct.length : "-"}</small>` : "";
+            return `<button class="${i === qz.set ? "on" : ""}" data-qset="${i}">${esc(st.title)}${badge}</button>`;
+          }).join("")}</div>
+        </div>
+        <div class="qz-row">
+          <span class="qz-label">영역</span>
+          <div class="filter">${["gsat", "ct"].map((k) =>
+            `<button class="${k === qz.sec ? "on" : ""}" data-qsec="${k}">${QZ_NAME[k]} (${(set[k] || []).length})</button>`).join("")}</div>
+        </div>
+        <div class="qz-row qz-opts">
+          <label class="qz-switch"><input type="checkbox" id="qzInstant" ${qz.instant ? "checked" : ""}> 고르면 바로 채점</label>
+          <label class="qz-switch"><input type="checkbox" id="qzTimer" ${qz.timer ? "checked" : ""}> 타이머</label>
+          ${qz.timer ? `<span class="qz-clock" id="qzClock">${qzTime()}</span>` : ""}
+          <span class="qz-prog">${answered}/${list.length} 풀이</span>
+        </div>
+      </section>
+
+      ${qz.done ? `<section class="qz-result">
+        <strong>${correct} / ${list.length}</strong> 정답
+        <span>${qz.timer ? "· 걸린 시간 " + esc(qz.doneTime || "") : ""}${rec[recKey] ? " · 최고 기록 " + rec[recKey].best + "/" + list.length : ""}</span>
+      </section>` : ""}
+
+      <section class="qz-list">
+        ${list.map((x, i) => {
+          const pick = qz.picks[i], open = showAns(i);
+          return `<article class="qz-item ${open ? (pick === x.answer ? "ok" : "ng") : ""}">
+            <div class="qz-head"><span class="qz-no">${i + 1}</span><span class="qz-type">${esc(x.type)}</span>
+              ${open ? `<span class="qz-mark">${pick === x.answer ? "정답" : pick === undefined ? "안 품" : "오답"}</span>` : ""}</div>
+            <p class="qz-q">${esc(x.q)}</p>
+            ${tableHtml(x.table)}
+            <ol class="qz-choices">${x.choices.map((c, j) => {
+              let cls = pick === j ? "picked" : "";
+              if (open && j === x.answer) cls += " right";
+              else if (open && pick === j) cls += " wrong";
+              return `<li><button class="${cls.trim()}" data-qi="${i}" data-qc="${j}" ${open ? "disabled" : ""}>
+                <span class="qz-num">${j + 1}</span>${esc(c)}</button></li>`;
+            }).join("")}</ol>
+            ${open ? `<div class="qz-exp"><strong>풀이</strong>${esc(x.explain)}</div>` : ""}
+          </article>`;
+        }).join("")}
+      </section>
+
+      <div class="qz-foot">
+        ${qz.done ? `<button class="btn primary" id="qzRetry">다시 풀기</button>
+          ${qz.sec === "gsat" ? `<button class="btn" data-qsec="ct">CT 풀러 가기 →</button>`
+            : qz.set < Q.sets.length - 1 ? `<button class="btn" id="qzNext">다음 세트 →</button>` : ""}`
+          : `<button class="btn primary" id="qzSubmit">채점하기</button>
+             <button class="btn" id="qzRetry">처음부터</button>`}
+      </div>`;
+
+    document.querySelectorAll("[data-qset]").forEach((b) => b.addEventListener("click", () => {
+      qz.set = +b.dataset.qset; qz.sec = "gsat"; qzReset(); renderQuiz(); window.scrollTo(0, 0);
+    }));
+    document.querySelectorAll("[data-qsec]").forEach((b) => b.addEventListener("click", () => {
+      qz.sec = b.dataset.qsec; qzReset(); renderQuiz(); window.scrollTo(0, 0);
+    }));
+    document.querySelectorAll("[data-qi]").forEach((b) => b.addEventListener("click", () => {
+      qz.picks[+b.dataset.qi] = +b.dataset.qc;
+      if (Object.keys(qz.picks).length === list.length && qz.instant) finish(); else renderQuiz();
+    }));
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+    const finish = () => {
+      qz.done = true; qz.doneTime = qzTime();
+      const ok = list.filter((x, i) => qz.picks[i] === x.answer).length;
+      const r = qzLoad(); const prev = r[recKey];
+      r[recKey] = { best: Math.max(ok, prev ? prev.best : 0), last: ok, at: new Date().toISOString().slice(0, 10) };
+      qzSave(r); renderQuiz(); window.scrollTo(0, 0);
+    };
+    on("qzSubmit", () => {
+      const left = list.length - Object.keys(qz.picks).length;
+      if (left && !qz.warned) { qz.warned = true; const b = document.getElementById("qzSubmit");
+        b.textContent = `${left}문제 안 풀었어요. 그래도 채점하려면 한 번 더`; return; }
+      qz.warned = false; finish();
+    });
+    on("qzRetry", () => { qzReset(); renderQuiz(); window.scrollTo(0, 0); });
+    on("qzNext", () => { qz.set += 1; qz.sec = "gsat"; qzReset(); renderQuiz(); window.scrollTo(0, 0); });
+    const inst = document.getElementById("qzInstant");
+    inst.addEventListener("change", () => { qz.instant = inst.checked; renderQuiz(); });
+    const tm = document.getElementById("qzTimer");
+    tm.addEventListener("change", () => { qz.timer = tm.checked; renderQuiz(); });
+    if (qz.timer && !qz.done) qz.tick = setInterval(() => {
+      const el = document.getElementById("qzClock");
+      if (!el || location.hash.indexOf("#/quiz") !== 0) { clearInterval(qz.tick); qz.tick = null; return; }
+      el.textContent = qzTime();
+    }, 1000);
+  }
+
   /* ---------- 라우터 ---------- */
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/");
@@ -607,6 +801,9 @@
     else if (page === "archive") renderArchive();
     else if (page === "bookmarks") renderBookmarks();
     else if (page === "newsroom") renderNewsroom();
+    else if (page === "insights") renderInsights();
+    else if (page === "msit") renderMsit();
+    else if (page === "quiz") renderQuiz();
     else if (page === "glossary") {
       const t = parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : "";
       if (t) { state.gq = ""; state.gCat = "전체"; }

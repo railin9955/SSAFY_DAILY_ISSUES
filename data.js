@@ -16,6 +16,7 @@
 
 const CONCEPTS = {
   "RAG": {
+    solve: "AI가 엉뚱한 답을 지어낼 때 → 믿을 수 있는 자료(사내 문서·공식 자료)를 먼저 찾아 보고 답하게 해서 틀린 답을 줄여요.",
     "ssafy": true,
     "cat": "AI",
     "full": "Retrieval-Augmented Generation · 검색 증강 생성",
@@ -61,6 +62,7 @@ const CONCEPTS = {
     ]
   },
   "온디바이스 AI": {
+    solve: "개인정보 유출이나 인터넷 끊김이 걱정될 때 → 데이터를 서버로 보내지 않고 휴대폰·기기 안에서 바로 처리해요.",
     "ssafy": true,
     "cat": "AI",
     "full": "On-device AI",
@@ -100,6 +102,7 @@ const CONCEPTS = {
     ]
   },
   "제로 트러스트": {
+    solve: "해킹·내부자 유출이 걱정될 때 → '아무도 그냥 믿지 않고' 접속할 때마다 본인 확인을 해서 피해를 막아요.",
     "ssafy": true,
     "cat": "보안",
     "full": "Zero Trust · 아무도 믿지 않는다",
@@ -183,6 +186,7 @@ const CONCEPTS = {
     ]
   },
   "생성형 AI": {
+    solve: "사람이 하기 힘든 반복 업무가 많을 때 → 문서 초안·요약·상담 답변을 AI가 먼저 만들어 일손을 덜어요.",
     "ssafy": true,
     "cat": "AI",
     "full": "Generative AI",
@@ -217,6 +221,7 @@ const CONCEPTS = {
     ]
   },
   "AI 윤리": {
+    solve: "AI가 차별하거나 책임이 불분명할 때 → 공정성 점검표와 설명 가능한 AI로 판단 이유를 확인해요.",
     "ssafy": true,
     "cat": "AI",
     "full": "AI Ethics · 책임 있는 AI",
@@ -281,6 +286,7 @@ const CONCEPTS = {
     ]
   },
   "블록체인": {
+    solve: "기록이 조작되거나 위조될 걱정이 있을 때 → 기록을 여러 곳에 나눠 저장해 몰래 고칠 수 없게 해요.",
     "ssafy": true,
     "cat": "블록체인",
     "full": "Blockchain · 분산 원장 기술",
@@ -312,6 +318,7 @@ const CONCEPTS = {
     ]
   },
   "가상자산": {
+    solve: "해외 송금이 느리고 수수료가 비쌀 때 → 디지털 자산으로 빠르게 주고받는 방법이 될 수 있어요(투자자 보호 장치 필수).",
     "ssafy": true,
     "cat": "블록체인",
     "full": "Virtual Asset · 암호화폐",
@@ -343,6 +350,7 @@ const CONCEPTS = {
     ]
   },
   "NFT": {
+    solve: "디지털 작품·증명서의 '진짜 주인'을 증명해야 할 때 → 고유 번호를 붙여 원본과 소유자를 확인해요.",
     "ssafy": true,
     "cat": "블록체인",
     "full": "Non-Fungible Token · 대체 불가능 토큰",
@@ -374,6 +382,7 @@ const CONCEPTS = {
     ]
   },
   "메타버스": {
+    solve: "직접 가기 어려운 교육·체험이 필요할 때 → 가상 공간에서 미리 연습하고 함께 모일 수 있게 해요.",
     "ssafy": true,
     "cat": "XR",
     "full": "Metaverse · 가상 융합 세계",
@@ -422,6 +431,7 @@ const CONCEPTS = {
     ]
   },
   "XR": {
+    solve: "위험하거나 비싼 현장 훈련이 필요할 때 → VR·AR로 실제처럼 연습해 사고와 비용을 줄여요.",
     "ssafy": true,
     "cat": "XR",
     "full": "eXtended Reality · 확장현실 (VR·AR·MR)",
@@ -453,6 +463,7 @@ const CONCEPTS = {
     ]
   },
   "빅데이터": {
+    solve: "원인을 모르는 문제가 반복될 때 → 많은 데이터를 모아 패턴을 찾아 미리 예측하고 대비해요.",
     "ssafy": true,
     "cat": "데이터",
     "full": "Big Data",
@@ -484,6 +495,7 @@ const CONCEPTS = {
     ]
   },
   "클라우드 컴퓨팅": {
+    solve: "서버를 직접 사기엔 비용이 클 때 → 필요한 만큼 빌려 쓰고, 사용량에 맞춰 늘리고 줄여요.",
     "ssafy": true,
     "cat": "클라우드",
     "full": "Cloud Computing (IaaS · PaaS · SaaS)",
@@ -552,6 +564,7 @@ const CONCEPTS = {
     ]
   },
   "엣지 컴퓨팅": {
+    solve: "반응이 0.1초라도 늦으면 안 될 때(자율주행·공장) → 데이터를 멀리 보내지 않고 가까운 곳에서 바로 처리해요.",
     "ssafy": true,
     "cat": "클라우드",
     "full": "Edge Computing",
@@ -610,6 +623,7 @@ const CONCEPTS = {
     ]
   },
   "IoT": {
+    solve: "사람이 일일이 확인하기 어려울 때 → 센서가 달린 기기가 상태를 스스로 알려 줘 이상을 빨리 발견해요.",
     "ssafy": true,
     "cat": "IoT",
     "full": "Internet of Things · 사물인터넷",
@@ -644,6 +658,7 @@ const CONCEPTS = {
     ]
   },
   "자율주행·모빌리티": {
+    solve: "교통 약자의 이동이나 사고가 문제일 때 → 차가 스스로 판단해 운전 부담과 사고 위험을 줄여요.",
     "ssafy": true,
     "cat": "모빌리티",
     "full": "Autonomous Driving · Smart Mobility",
@@ -701,6 +716,7 @@ const CONCEPTS = {
     ]
   },
   "디지털 트윈": {
+    solve: "실제로 실험하기엔 위험하거나 비쌀 때 → 현실을 똑같이 본뜬 가상 모델에서 먼저 시험해 봐요.",
     "ssafy": true,
     "cat": "산업",
     "full": "Digital Twin",
@@ -732,6 +748,7 @@ const CONCEPTS = {
     ]
   },
   "5G·6G": {
+    solve: "많은 기기가 동시에 끊김 없이 연결돼야 할 때 → 빠르고 지연이 적은 통신으로 실시간 서비스를 가능하게 해요.",
     "ssafy": true,
     "cat": "네트워크",
     "full": "5th / 6th Generation Mobile Network",
@@ -763,6 +780,7 @@ const CONCEPTS = {
     ]
   },
   "딥페이크": {
+    solve: "가짜 영상·음성 피해가 생길 때 → 반대로 'AI 탐지 기술'과 워터마크(출처 표시)로 진짜인지 가려내요.",
     "ssafy": true,
     "cat": "보안",
     "full": "Deepfake",
@@ -835,6 +853,7 @@ const CONCEPTS = {
     ]
   },
   "핀테크": {
+    solve: "은행 업무가 불편하거나 금융 소외가 있을 때 → 앱으로 송금·대출 심사를 쉽고 빠르게 해요.",
     "ssafy": true,
     "cat": "금융",
     "full": "FinTech · Finance + Technology",
@@ -866,6 +885,7 @@ const CONCEPTS = {
     ]
   },
   "스마트 팩토리": {
+    solve: "불량품이나 인력 부족이 문제일 때 → 센서와 AI가 공정을 감시해 불량을 미리 잡아요.",
     "ssafy": true,
     "cat": "산업",
     "full": "Smart Factory",
@@ -897,6 +917,7 @@ const CONCEPTS = {
     ]
   },
   "할루시네이션": {
+    solve: "AI 답이 그럴듯하지만 틀릴 때 → 출처를 함께 보여 주고(RAG) 사람이 최종 확인하는 구조로 줄여요.",
     "ssafy": true,
     "cat": "AI",
     "full": "Hallucination · AI 환각",
@@ -956,6 +977,7 @@ const CONCEPTS = {
     ]
   },
   "sLLM": {
+    solve: "비용·보안 때문에 큰 AI를 쓰기 어려울 때 → 작고 가벼운 AI를 회사 안에서 직접 돌려요.",
     "ssafy": true,
     "cat": "AI",
     "full": "small Large Language Model · 소형 언어모델",
@@ -1010,6 +1032,7 @@ const CONCEPTS = {
     ]
   },
   "AI 에이전트": {
+    solve: "여러 단계로 된 번거로운 업무가 있을 때 → AI가 계획을 세워 예약·검색·정리를 대신 처리해요(중요한 결정은 사람 확인).",
     "ssafy": true,
     "cat": "AI",
     "full": "AI Agent",
@@ -1069,6 +1092,7 @@ const CONCEPTS = {
     ]
   },
   "개인정보 비식별화": {
+    solve: "데이터는 쓰고 싶은데 개인정보가 걱정될 때 → 이름·번호를 지우거나 바꿔 누구인지 알 수 없게 만든 뒤 활용해요.",
     "ssafy": true,
     "cat": "데이터",
     "full": "De-identification · 가명·익명 처리",
@@ -1141,6 +1165,7 @@ const CONCEPTS = {
     ]
   },
   "디지털 전환": {
+    solve: "종이·수작업 때문에 느리고 실수가 많을 때 → 업무 과정을 디지털로 바꿔 빠르고 정확하게 해요.",
     "ssafy": true,
     "cat": "산업",
     "full": "DX · Digital Transformation",
@@ -1193,6 +1218,7 @@ const CONCEPTS = {
     ]
   },
   "AI와 일자리": {
+    solve: "AI 때문에 일자리가 걱정될 때 → AI는 반복 업무를 맡고 사람은 판단·소통을 맡도록 역할을 나누고 재교육해요.",
     "ssafy": true,
     "cat": "AI",
     "full": "AI & Jobs · 일자리 변화",
@@ -1367,6 +1393,7 @@ const CONCEPTS = {
     "pt": "성능 경쟁과 안전 검증의 충돌을 다룰 때, 안전이 장기적 경쟁력이라는 논리로 연결한다."
   },
   "API": {
+    solve: "서로 다른 서비스를 연결해야 할 때 → 정해진 '연결 창구'로 데이터를 주고받아 새 서비스를 빠르게 만들어요.",
     "cat": "개발",
     "full": "Application Programming Interface · 프로그램 연결 창구",
     "def": "서로 다른 프로그램이 정해진 방식으로 데이터를 주고받게 해 주는 '연결 창구'.",
@@ -1690,6 +1717,7 @@ const CONCEPTS = {
     ]
   },
   "머신러닝·딥러닝": {
+    solve: "규칙으로 정하기 어려운 판단(이상거래·질병 징후)이 필요할 때 → 데이터로 학습해 스스로 패턴을 찾아내요.",
     "cat": "AI",
     "full": "Machine Learning · Deep Learning",
     "def": "머신러닝은 사람이 규칙을 짜는 대신 데이터에서 규칙을 스스로 찾게 하는 방법이고, 딥러닝은 사람 뇌를 본뜬 여러 층의 신경망으로 이를 수행하는 머신러닝의 한 갈래다.",
@@ -1971,6 +1999,7 @@ const CONCEPTS = {
     ]
   },
   "AIoT": {
+    solve: "기기가 단순히 알려 주는 걸 넘어 판단까지 해야 할 때 → 센서 기기에 AI를 더해 스스로 조절하게 해요.",
     "ssafy": true,
     "cat": "IoT",
     "full": "AI + IoT · 지능형 사물인터넷",
@@ -2028,6 +2057,7 @@ const CONCEPTS = {
     ]
   },
   "로봇": {
+    solve: "위험하거나 힘든 일, 일손 부족이 문제일 때 → 로봇이 대신 작업해 사람의 안전과 부담을 지켜요.",
     "ssafy": true,
     "cat": "산업",
     "full": "Robot · 로보틱스 · 휴머노이드",
@@ -2216,6 +2246,7 @@ const CONCEPTS = {
     ]
   },
   "디지털 헬스케어": {
+    solve: "병원에 자주 가기 어렵거나 만성질환 관리가 필요할 때 → 웨어러블·앱으로 건강을 꾸준히 확인하고 원격 상담해요.",
     "ssafy": true,
     "cat": "헬스케어",
     "full": "Digital Healthcare · 스마트 헬스케어",
@@ -2253,6 +2284,7 @@ const CONCEPTS = {
     ]
   },
   "스마트홈": {
+    solve: "집안일이나 홀로 사는 어르신 안전이 걱정될 때 → 집 안 기기를 연결해 자동으로 조절하고 이상을 알려요.",
     "ssafy": true,
     "cat": "IoT",
     "full": "Smart Home",
@@ -2289,6 +2321,7 @@ const CONCEPTS = {
     ]
   },
   "스마트 시티": {
+    solve: "교통 체증·에너지 낭비 같은 도시 문제가 있을 때 → 도시 곳곳의 데이터를 모아 신호·조명을 똑똑하게 운영해요.",
     "ssafy": true,
     "cat": "도시·공공",
     "full": "Smart City",
@@ -2324,6 +2357,7 @@ const CONCEPTS = {
     ]
   },
   "홈플랫폼": {
+    solve: "브랜드마다 앱이 달라 불편할 때 → 하나의 앱·기준으로 여러 회사 기기를 한꺼번에 관리해요.",
     "ssafy": true,
     "cat": "플랫폼",
     "full": "Home Platform · 스마트홈 플랫폼",
@@ -2361,6 +2395,7 @@ const CONCEPTS = {
     ]
   },
   "라이파이": {
+    solve: "전파를 쓰기 어려운 곳(병원·비행기)에서 통신이 필요할 때 → 전등 빛으로 데이터를 보내요.",
     "ssafy": true,
     "cat": "네트워크",
     "full": "Li-Fi · Light Fidelity · 가시광 통신",
@@ -2397,6 +2432,7 @@ const CONCEPTS = {
     ]
   },
   "NFC": {
+    solve: "결제·출입을 더 빠르고 간편하게 하고 싶을 때 → 휴대폰을 갖다 대기만 하면 되는 근거리 무선 통신을 써요.",
     "ssafy": true,
     "cat": "네트워크",
     "full": "Near Field Communication · 근거리 무선 통신",
@@ -2432,6 +2468,7 @@ const CONCEPTS = {
     ]
   },
   "토큰": {
+    solve: "비밀번호 유출이나 카드번호 노출이 걱정될 때 → 진짜 정보 대신 일회용 대체 값(토큰)을 써서 안전하게 해요.",
     "ssafy": true,
     "cat": "AI·블록체인",
     "full": "Token · ① AI의 글자 단위 ② 블록체인의 디지털 증표",

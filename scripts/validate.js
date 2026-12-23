@@ -81,3 +81,73 @@ if (fs.existsSync(nrPath)) {
   if (nerr.length) { console.error("newsroom.js 검사 실패:\n- " + nerr.join("\n- ")); process.exit(1); }
   console.log(`newsroom.js OK — ${NR.items.length}건`);
 }
+
+// ---- insights.js 검사 (파일이 있을 때만) ----
+const inPath = path.join(__dirname, "..", "insights.js");
+if (fs.existsSync(inPath)) {
+  const ictx = {};
+  vm.createContext(ictx);
+  vm.runInContext(fs.readFileSync(inPath, "utf8") + "\n;this.INSIGHTS = INSIGHTS;", ictx);
+  const IN = ictx.INSIGHTS, ierr = [], iurls = new Set();
+  if (!IN || !Array.isArray(IN.items)) ierr.push("INSIGHTS.items 가 배열이 아닙니다");
+  (IN && IN.items || []).forEach((x, i) => {
+    const at = `인사이트 ${i + 1}번(${x.title || "제목 없음"})`;
+    for (const f of ["date", "category", "title", "url", "summary"]) if (!x[f]) ierr.push(`${at}: ${f} 누락`);
+    if (x.date && !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) ierr.push(`${at}: 날짜 형식 오류`);
+    if (iurls.has(x.url)) ierr.push(`${at}: 중복 url`);
+    iurls.add(x.url);
+    (x.ssafyKeys || []).forEach((k) => { if (!CONCEPTS[k] || !CONCEPTS[k].ssafy) ierr.push(`${at}: ssafyKeys '${k}' 는 SSAFY 빈출이 아님`); });
+  });
+  if (ierr.length) { console.error("insights.js 검사 실패:\n- " + ierr.join("\n- ")); process.exit(1); }
+  console.log(`insights.js OK — ${IN.items.length}건`);
+}
+
+// ---- msit.js 검사 (파일이 있을 때만) ----
+const msPath = path.join(__dirname, "..", "msit.js");
+if (fs.existsSync(msPath)) {
+  const mctx = {};
+  vm.createContext(mctx);
+  vm.runInContext(fs.readFileSync(msPath, "utf8") + "\n;this.MSIT = MSIT;", mctx);
+  const IN = mctx.MSIT, merr = [], murls = new Set();
+  if (!IN || !Array.isArray(IN.items)) merr.push("MSIT.items 가 배열이 아닙니다");
+  (IN && IN.items || []).forEach((x, i) => {
+    const at = `ICT 보도자료 ${i + 1}번(${x.title || "제목 없음"})`;
+    for (const f of ["date", "category", "title", "url", "summary"]) if (!x[f]) merr.push(`${at}: ${f} 누락`);
+    if (x.date && !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) merr.push(`${at}: 날짜 형식 오류`);
+    if (murls.has(x.url)) merr.push(`${at}: 중복 url`);
+    murls.add(x.url);
+    (x.ssafyKeys || []).forEach((k) => { if (!CONCEPTS[k] || !CONCEPTS[k].ssafy) merr.push(`${at}: ssafyKeys '${k}' 는 SSAFY 빈출이 아님`); });
+  });
+  if (merr.length) { console.error("msit.js 검사 실패:\n- " + merr.join("\n- ")); process.exit(1); }
+  console.log(`msit.js OK — ${IN.items.length}건`);
+}
+
+// ---- quiz.js 검사 (파일이 있을 때만) ----
+const qzPath = path.join(__dirname, "..", "quiz.js");
+if (fs.existsSync(qzPath)) {
+  const qctx = {};
+  vm.createContext(qctx);
+  vm.runInContext(fs.readFileSync(qzPath, "utf8") + "\n;this.QUIZ = QUIZ;", qctx);
+  const Q = qctx.QUIZ, qerr = [], ids = new Set();
+  const NEED = { gsat: 7, ct: 5 };
+  (Q && Q.sets || []).forEach((st, si) => {
+    if (!st.id || ids.has(st.id)) qerr.push(`세트 ${si + 1}: id 누락 또는 중복`);
+    ids.add(st.id);
+    for (const sec of ["gsat", "ct"]) {
+      const list = st[sec] || [];
+      if (list.length !== NEED[sec]) qerr.push(`${st.id} ${sec}: 문제 수 ${list.length} (기준 ${NEED[sec]})`);
+      list.forEach((x, i) => {
+        const at = `${st.id} ${sec} ${i + 1}번`;
+        for (const f of ["type", "q", "explain"]) if (!x[f]) qerr.push(`${at}: ${f} 누락`);
+        if (!Array.isArray(x.choices) || x.choices.length < 2) qerr.push(`${at}: 보기 부족`);
+        else {
+          if (!(Number.isInteger(x.answer) && x.answer >= 0 && x.answer < x.choices.length)) qerr.push(`${at}: answer 범위 오류`);
+          if (new Set(x.choices).size !== x.choices.length) qerr.push(`${at}: 보기 중복`);
+        }
+      });
+    }
+  });
+  if (!Q || !Q.sets || !Q.sets.length) qerr.push("QUIZ.sets 가 비었습니다");
+  if (qerr.length) { console.error("quiz.js 검사 실패:\n- " + qerr.join("\n- ")); process.exit(1); }
+  console.log(`quiz.js OK — ${Q.sets.length}세트`);
+}

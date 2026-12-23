@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="renew">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,9 @@
   <script>
     window.__V = Date.now();
     document.write('<link rel="stylesheet" href="style.css?v=' + window.__V + '">');
+    document.write('<link rel="stylesheet" href="design.css?v=' + window.__V + '">');
   </script>
-  <noscript><link rel="stylesheet" href="style.css"></noscript>
+  <noscript><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="design.css"></noscript>
 </head>
 <body>
   <header class="site-header">
@@ -28,6 +29,9 @@
       <nav class="nav" aria-label="주 메뉴">
         <a href="#/" data-nav="today">오늘의 이슈</a>
         <a href="#/newsroom" data-nav="newsroom">삼성전자 뉴스룸</a>
+        <a href="#/insights" data-nav="insights">삼성SDS 인사이트</a>
+        <a href="#/msit" data-nav="msit">과기정통부 ICT</a>
+        <a href="#/quiz" data-nav="quiz">적성 연습</a>
         <a href="#/glossary" data-nav="glossary">용어 사전</a>
         <a href="#/concepts" data-nav="concepts">개념 카드</a>
         <a href="#/archive" data-nav="archive">지난 이슈</a>
@@ -36,7 +40,7 @@
     </div>
   </header>
 
-  <main class="container" id="app"></main>
+  <main class="container" id="app"><div class="rn-skel" aria-label="불러오는 중"><i></i><i></i><i></i><i></i></div></main>
 
   <footer class="site-footer container">
     기사 전문은 각 언론사 사이트에서 확인하세요. 이 사이트에는 요약·짧은 인용·개인 학습용 정리만 담습니다.
@@ -57,7 +61,16 @@
         document.body.appendChild(s);
       }
       // newsroom.js 는 없어도 사이트가 동작하도록 선택적으로 불러옴
-      load("data.js", function () { load("newsroom.js", function () { load("app.js"); }, true); });
+      load("design-panel.js", function () {}, true);
+      load("data.js", function () {
+        load("newsroom.js", function () {
+          load("insights.js", function () {
+            load("quiz.js", function () {
+              load("msit.js", function () { load("app.js"); }, true);
+            }, true);
+          }, true);
+        }, true);
+      });
     })();
   </script>
 </body>
